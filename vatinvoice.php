@@ -192,7 +192,8 @@ include "include/topnavbar.php";
                                 <table class="table table-bordered table-sm align-middle" id="itemsTable">
                                     <thead class="thead-light">
                                         <tr>
-                                            <th style="width:35%">Product</th>
+                                            <th style="width:30%">Product</th>
+                                            <th style="width:12%">Latest GRN Cost</th>
                                             <th style="width:12%">Unit Price</th>
                                             <th style="width:12%">Qty</th>
                                             <th style="width:14%">Amount</th>
@@ -539,6 +540,7 @@ $(document).ready(function () {
         var rowHtml =
             '<tr data-row="' + rowIndex + '">' +
                 '<td><select class="form-control form-control-sm product-select" style="width:100%"></select></td>' +
+                '<td><input type="text" class="form-control form-control-sm grncost-input" readonly tabindex="-1"></td>' +
                 '<td><input type="number" step="0.01" min="0" class="form-control form-control-sm unitprice-input" value="0"></td>' +
                 '<td>' +
                     '<input type="number" step="0.01" min="0" class="form-control form-control-sm qty-input" value="1">' +
@@ -627,6 +629,10 @@ $(document).ready(function () {
         $row.data('wholesaleprice', parseFloat(data.wholesaleprice) || 0);
         $row.data('unitprice', parseFloat(data.unitprice) || 0);
         $row.data('availableqty', parseFloat(data.availableqty) || 0);
+
+        // Latest GRN cost (display only, never submitted)
+        var grncost = parseFloat(data.latestgrncost);
+        $row.find('.grncost-input').val(isNaN(grncost) ? 'No GRN found' : grncost.toFixed(2));
 
         $row.find('.unitprice-input').val(currency(priceForType(data, currentSaleType())));
         recalcRow($row);
