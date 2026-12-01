@@ -23,9 +23,23 @@ $stockSubquery =
       ORDER BY s.`idtbl_stock` DESC
       LIMIT 1)";
 
+// Latest confirmed GRN unit price for the product (newest GRN date, then newest GRN line).
+// Display only: NULL when the product has no confirmed GRN.
+$grnCostSubquery =
+    "(SELECT gd.`unitprice`
+      FROM `tbl_grndetail` gd
+      JOIN `tbl_grn` g ON g.`idtbl_grn` = gd.`tbl_grn_idtbl_grn`
+      WHERE gd.`tbl_product_idtbl_product` = p.`idtbl_product`
+        AND gd.`status` = 1
+        AND g.`status` = 1
+        AND g.`confirm_status` = 1
+      ORDER BY g.`date` DESC, gd.`idtbl_grndetail` DESC
+      LIMIT 1)";
+
 if ($searchTerm === '') {
     $sql = "SELECT p.`idtbl_product`, p.`product_code`, p.`product_name`, p.`unitprice`, p.`saleprice`, p.`wholesaleprice`,
-                   COALESCE($stockSubquery, 0) AS availableqty
+                   COALESCE($stockSubquery, 0) AS availableqty,
+                   $grnCostSubquery AS latestgrncost
             FROM `tbl_product` p
             WHERE p.`status` = 1
             ORDER BY p.`product_name` ASC
@@ -34,7 +48,8 @@ if ($searchTerm === '') {
     $stmt->bind_param('i', $locationID);
 } else {
     $sql = "SELECT p.`idtbl_product`, p.`product_code`, p.`product_name`, p.`unitprice`, p.`saleprice`, p.`wholesaleprice`,
-                   COALESCE($stockSubquery, 0) AS availableqty
+                   COALESCE($stockSubquery, 0) AS availableqty,
+                   $grnCostSubquery AS latestgrncost
             FROM `tbl_product` p
             WHERE p.`status` = 1
               AND (p.`product_name` LIKE ? OR p.`product_code` LIKE ?)
@@ -68,6 +83,10 @@ while ($row = $result->fetch_assoc()) {
         'saleprice'      => floatval($row['saleprice']),
         'wholesaleprice' => floatval($row['wholesaleprice']),
         'availableqty'   => floatval($row['availableqty']),
+        // latest confirmed GRN cost, empty string when there is no GRN yet
+        'latestgrncost'  => ($row['latestgrncost'] !== null)
+                                ? number_format((float)$row['latestgrncost'], 2, '.', '')
+                                : '',
     );
 }
 

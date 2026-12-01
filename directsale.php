@@ -231,6 +231,16 @@ $resultmaincat = $conn->query($sqlmaincat);
                     </div>
                     <div class="form-group mb-2">
                         <label class="small font-weight-bold text-dark mb-1">
+                            Latest GRN Cost Price
+                        </label>
+                        <input type="text"
+                            id="latestgrncost"
+                            class="form-control"
+                            readonly
+                            tabindex="-1">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold text-dark mb-1">
                             Sale Price (Qty &times; Unit Price)
                         </label>
                         <input type="tel"
@@ -1220,6 +1230,7 @@ $resultmaincat = $conn->query($sqlmaincat);
             var unit = $(this).children("td:eq(4)").text();
             var sale = $(this).children("td:eq(5)").text();
             var maxdiscount = $(this).children("td:eq(6)").text();
+            var latestcost = $(this).children("td:eq(7)").text();
 
             var unit = unit.replace(",", ""); 
             var sale = sale.replace(",", ""); 
@@ -1233,6 +1244,13 @@ $resultmaincat = $conn->query($sqlmaincat);
             $('#hideproductunit').val(unit);
             $('#hideproductsale').val(sale);
             $('#hideproductstock').val(stock); // NEW
+
+            // Latest GRN cost price (display only)
+            if (latestcost !== '' && !isNaN(parseFloat(latestcost))) {
+                $('#latestgrncost').val(addCommas(parseFloat(latestcost).toFixed(2)));
+            } else {
+                $('#latestgrncost').val('No GRN found');
+            }
 
             // Reset qty and price field; price auto-fills once qty is typed
             $('#qtycount').val('');
