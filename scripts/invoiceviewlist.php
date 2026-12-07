@@ -22,6 +22,8 @@ $columns = array(
     array( 'db' => '`u`.`nettotal`', 'dt' => 'nettotal', 'field' => 'nettotal' ),
     // needed so tax invoices can display the net total including VAT
     array( 'db' => '`u`.`nettotal_with_vat`', 'dt' => 'nettotal_with_vat', 'field' => 'nettotal_with_vat' ),
+    // NEW: VAT type of the invoice (0 = inclusive, 1 = exclusive) - decides the net total shown
+    array( 'db' => '`u`.`vattype`', 'dt' => 'vattype', 'field' => 'vattype' ),
     array( 'db' => '`u`.`paymentcomplete`', 'dt' => 'paymentcomplete', 'field' => 'paymentcomplete' ),
     array( 'db' => '`u`.`invtype`', 'dt' => 'invtype', 'field' => 'invtype' ),
     array( 'db' => '`u`.`saletype`', 'dt' => 'saletype', 'field' => 'saletype' ),
