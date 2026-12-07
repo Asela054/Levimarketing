@@ -2,6 +2,31 @@
 include "include/header.php"; 
 include "include/topnavbar.php"; 
 ?>
+<style>
+    /* ---------- Summary cards ---------- */
+    .stat-card { border: 0; border-radius: .75rem; color: #fff; position: relative; overflow: hidden;
+                 box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: transform .15s ease; }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card .card-body { padding: 1.1rem 1.25rem; }
+    .stat-card .stat-label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; font-weight: 600; }
+    .stat-card .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin-top: .25rem; word-break: break-all; }
+    .stat-card .stat-sub { font-size: .75rem; opacity: .9; margin-top: .15rem; }
+    .stat-card .stat-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+                            font-size: 2.6rem; opacity: .2; }
+    .stat-card.loading .stat-value { opacity: .5; }
+    .bg-grad-blue   { background: linear-gradient(135deg, #4e73df, #224abe); }
+    .bg-grad-green  { background: linear-gradient(135deg, #1cc88a, #0e8f63); }
+    .bg-grad-slate  { background: linear-gradient(135deg, #5a6a85, #343f56); }
+    .bg-grad-purple { background: linear-gradient(135deg, #8e5be8, #5a2fb8); }
+
+    /* ---------- Full-width table ---------- */
+    #dataTable,
+    .dataTables_wrapper,
+    .dataTables_scrollHead,
+    .dataTables_scrollHeadInner,
+    .dataTables_scrollHeadInner table,
+    .dataTables_scrollBody table { width: 100% !important; }
+</style>
 <div id="layoutSidenav">
     <div id="layoutSidenav_nav">
         <?php include "include/menubar.php"; ?>
@@ -22,6 +47,51 @@ include "include/topnavbar.php";
             <div class="container-fluid mt-2 p-0 p-2">
                 <div class="card">
                     <div class="card-body p-2">
+
+                        <!-- Summary cards -->
+                        <div class="row mb-3">
+                            <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+                                <div class="card stat-card bg-grad-slate">
+                                    <div class="card-body">
+                                        <div class="stat-label">Stock Records</div>
+                                        <div class="stat-value" id="sumstockcount">0</div>
+                                        <div class="stat-sub">Active stock lines</div>
+                                        <i class="fas fa-layer-group stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+                                <div class="card stat-card bg-grad-purple">
+                                    <div class="card-body">
+                                        <div class="stat-label">Products</div>
+                                        <div class="stat-value" id="sumstockproducts">0</div>
+                                        <div class="stat-sub">Different products in stock</div>
+                                        <i class="fas fa-boxes stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6 mb-3 mb-md-0">
+                                <div class="card stat-card bg-grad-blue">
+                                    <div class="card-body">
+                                        <div class="stat-label">Total Quantity</div>
+                                        <div class="stat-value" id="sumstockqty">0</div>
+                                        <div class="stat-sub">Units on hand</div>
+                                        <i class="fas fa-cubes stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card bg-grad-green">
+                                    <div class="card-body">
+                                        <div class="stat-label">Stock Valuation</div>
+                                        <div class="stat-value" id="sumstockvalue">Rs 0.00</div>
+                                        <div class="stat-sub">Quantity &times; unit price</div>
+                                        <i class="fas fa-coins stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- END Summary cards -->
 
                        <form action="process/uploadstockprocess.php" method="post" enctype="multipart/form-data" autocomplete="off">
                         <div class="row g-2 align-items-center mb-3">
@@ -48,8 +118,8 @@ include "include/topnavbar.php";
 
                         <hr>
 
-                        <div class="table-responsive">
-                                <table class="table table-bordered table-striped table-sm nowrap" id="dataTable">
+                        <div>
+                                <table class="table table-bordered table-striped table-sm nowrap" id="dataTable" style="width:100%">
                                     <thead class="thead-light">
                                         <tr>
                                             <th>#</th>
@@ -179,6 +249,12 @@ include "include/topnavbar.php";
 <script>
 var stockTable;
 
+// ---- "All" (load on scroll) state ----
+var CHUNK = 100;       // rows added each time the user scrolls to the bottom
+var loaded = CHUNK;    // how many rows are currently requested in "All" mode
+var allMode = false;
+var loading = false;
+
 function action(data) {
     var obj = JSON.parse(data);
     $.notify({
@@ -234,9 +310,24 @@ $(document).ready(function() {
         "destroy": true,
         "processing": true,
         "serverSide": true,
+        "scrollY": "60vh",          // fixed-height body so scrolling can trigger loading
+        "scrollX": false,           // false = table stretches to full width
+        "autoWidth": false,
+        "scrollCollapse": true,
+        "lengthMenu": [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All (load on scroll)"]],
         ajax: {
             url: "scripts/uploadstocklist.php",
             type: "POST",
+            data: function (d) {
+                // "All" selected: never ask the server for everything, only the first `loaded` rows
+                if (d.length == -1) {
+                    allMode = true;
+                    d.start = 0;
+                    d.length = loaded;
+                } else {
+                    allMode = false;
+                }
+            }
         },
         "order": [
             [0, "desc"]
@@ -256,11 +347,44 @@ $(document).ready(function() {
         }
     });
 
-    // Full column total (all rows, not just this page) comes back with every list response
+    // Full totals (all active stock rows, not just the loaded ones) come back with every list response
     stockTable.on('xhr.dt', function (e, settings, json) {
-        if (json && typeof json.grandtotal !== 'undefined') {
-            var t = parseFloat(json.grandtotal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            $('#grandTotal').html('<strong>Rs ' + t + '</strong>');
+        if (!json) { return; }
+        var money = function (v) {
+            return parseFloat(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+        if (typeof json.grandtotal !== 'undefined') {
+            $('#grandTotal').html('<strong>Rs ' + money(json.grandtotal) + '</strong>');
+            $('#sumstockvalue').text('Rs ' + money(json.grandtotal));
+        }
+        if (typeof json.stockcount !== 'undefined') {
+            $('#sumstockcount').text(parseInt(json.stockcount || 0).toLocaleString('en-US'));
+            $('#sumstockproducts').text(parseInt(json.stockproducts || 0).toLocaleString('en-US'));
+            $('#sumstockqty').text(parseFloat(json.stockqty || 0).toLocaleString('en-US', { maximumFractionDigits: 3 }));
+        }
+    });
+
+    // when the length dropdown changes, start again from the first chunk
+    stockTable.on('length.dt', function () {
+        loaded = CHUNK;
+    });
+
+    // a draw finished: allow the next scroll load and re-align the header
+    stockTable.on('draw.dt', function () {
+        loading = false;
+        stockTable.columns.adjust();
+    });
+
+    // scroll to the bottom -> request the next chunk
+    $(stockTable.table().container()).find('.dataTables_scrollBody').on('scroll', function () {
+        if (!allMode || loading) return;
+        if (this.scrollTop + this.clientHeight >= this.scrollHeight - 80) {
+            var info = stockTable.page.info();
+            if (loaded < info.recordsDisplay) {
+                loading = true;
+                loaded += CHUNK;
+                stockTable.ajax.reload(null, false);   // false = keep scroll position
+            }
         }
     });
 
