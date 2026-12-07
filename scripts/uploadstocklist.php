@@ -7,6 +7,14 @@
  * same as the disabled-button pattern used on area.php.
  *
  * Also returns Unit Price (tbl_product.unitprice) and Total (qty x unitprice).
+ *
+ * Besides the table rows, every response carries the summary figures used by
+ * the cards on managestock.php (over ALL active stock rows of this location,
+ * not just the page that was loaded):
+ *   grandtotal    = stock valuation (qty x unitprice)
+ *   stockcount    = number of stock records
+ *   stockqty      = total quantity
+ *   stockproducts = number of different products
  */
 
 session_start();
@@ -143,15 +151,23 @@ LEFT JOIN `tbl_location` AS `uc` ON (`uc`.`idtbl_location` = `u`.`tbl_location_i
 $extraWhere = "`u`.`status` IN (1, 2)";
 $result = SSP::simple( $_POST, $sql_details, $table, $primaryKey, $columns, $joinQuery, $extraWhere );
 
-// Grand total of the whole Total column (qty x unitprice) across ALL active stock
-// rows for this location, not just the current page. Same filters as the list above.
-$sqlgrand = "SELECT COALESCE(SUM(`u`.`qty` * `ud`.`unitprice`), 0) AS `grandtotal`
+// Summary figures for the cards, over ALL active stock rows for this location
+// (not just the current page). Same filters as the list above.
+$sqlgrand = "SELECT COALESCE(SUM(`u`.`qty` * `ud`.`unitprice`), 0) AS `grandtotal`,
+                    COUNT(*) AS `stockcount`,
+                    COALESCE(SUM(`u`.`qty`), 0) AS `stockqty`,
+                    COUNT(DISTINCT `u`.`tbl_product_idtbl_product`) AS `stockproducts`
              FROM `tbl_stock` AS `u`
              LEFT JOIN `tbl_product` AS `ud` ON (`ud`.`idtbl_product` = `u`.`tbl_product_idtbl_product`)
              WHERE `u`.`tbl_location_idtbl_location` = '$locationID'
                AND `u`.`qty` > 0
                AND `u`.`status` IN (1, 2)";
 $resultgrand = $conn->query($sqlgrand);
-$result['grandtotal'] = $resultgrand ? floatval($resultgrand->fetch_assoc()['grandtotal']) : 0;
+$grandrow = $resultgrand ? $resultgrand->fetch_assoc() : null;
+
+$result['grandtotal']    = $grandrow ? floatval($grandrow['grandtotal'])  : 0;
+$result['stockcount']    = $grandrow ? intval($grandrow['stockcount'])    : 0;
+$result['stockqty']      = $grandrow ? floatval($grandrow['stockqty'])    : 0;
+$result['stockproducts'] = $grandrow ? intval($grandrow['stockproducts']) : 0;
 
 echo json_encode($result);
