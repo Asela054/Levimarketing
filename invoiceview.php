@@ -10,6 +10,34 @@ include "include/topnavbar.php";
     .tableprint {
         table-layout: fixed;
     }
+
+    /* ---------- Summary cards ---------- */
+    .stat-card { border: 0; border-radius: .75rem; color: #fff; position: relative; overflow: hidden;
+                 box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: transform .15s ease; }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card .card-body { padding: 1.1rem 1.25rem; }
+    .stat-card .stat-label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; font-weight: 600; }
+    .stat-card .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin-top: .25rem; word-break: break-all; }
+    .stat-card .stat-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+                            font-size: 2.6rem; opacity: .2; }
+    .stat-card.loading .stat-value { opacity: .5; }
+    .bg-grad-blue   { background: linear-gradient(135deg, #4e73df, #224abe); }
+    .bg-grad-orange { background: linear-gradient(135deg, #f6a30a, #dd7a00); }
+    .bg-grad-green  { background: linear-gradient(135deg, #1cc88a, #0e8f63); }
+    .bg-grad-slate  { background: linear-gradient(135deg, #5a6a85, #343f56); }
+    .bg-grad-purple { background: linear-gradient(135deg, #8e5be8, #5a2fb8); }
+    .bg-grad-teal   { background: linear-gradient(135deg, #20b2c4, #0e7c8a); }
+    .bg-grad-rose   { background: linear-gradient(135deg, #ec5f86, #c02458); }
+    .bg-grad-indigo { background: linear-gradient(135deg, #3f51b5, #263488); }
+    .stat-card .stat-sub { font-size: .75rem; opacity: .9; margin-top: .15rem; }
+
+    /* ---------- Full-width table ---------- */
+    #dataTable,
+    .dataTables_wrapper,
+    .dataTables_scrollHead,
+    .dataTables_scrollHeadInner,
+    .dataTables_scrollHeadInner table,
+    .dataTables_scrollBody table { width: 100% !important; }
 </style>
 <div id="layoutSidenav">
     <div id="layoutSidenav_nav">
@@ -30,6 +58,91 @@ include "include/topnavbar.php";
             <div class="container-fluid mt-2 p-0 p-2">
                 <div class="card">
                     <div class="card-body p-0 p-2">
+
+                        <!-- Summary cards -->
+                        <div class="row mb-3">
+                            <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+                                <div class="card stat-card bg-grad-slate">
+                                    <div class="card-body">
+                                        <div class="stat-label">Invoices</div>
+                                        <div class="stat-value" id="sumcount">0</div>
+                                        <i class="fas fa-file-invoice stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+                                <div class="card stat-card bg-grad-blue">
+                                    <div class="card-body">
+                                        <div class="stat-label">Total</div>
+                                        <div class="stat-value" id="sumtotal">0.00</div>
+                                        <i class="fas fa-coins stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6 mb-3 mb-md-0">
+                                <div class="card stat-card bg-grad-orange">
+                                    <div class="card-body">
+                                        <div class="stat-label">Discount Given</div>
+                                        <div class="stat-value" id="sumdiscount">0.00</div>
+                                        <i class="fas fa-percentage stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card bg-grad-green">
+                                    <div class="card-body">
+                                        <div class="stat-label">Net Total</div>
+                                        <div class="stat-value" id="sumnettotal">0.00</div>
+                                        <i class="fas fa-wallet stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- VAT cards (tax invoices only) -->
+                        <div class="row mb-3">
+                            <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+                                <div class="card stat-card bg-grad-indigo">
+                                    <div class="card-body">
+                                        <div class="stat-label">Tax Invoices</div>
+                                        <div class="stat-value" id="sumtaxcount">0</div>
+                                        <i class="fas fa-receipt stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+                                <div class="card stat-card bg-grad-teal">
+                                    <div class="card-body">
+                                        <div class="stat-label">VAT Inclusive</div>
+                                        <div class="stat-value" id="sumvatinc">0.00</div>
+                                        <div class="stat-sub">VAT already inside the prices</div>
+                                        <i class="fas fa-file-invoice-dollar stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6 mb-3 mb-md-0">
+                                <div class="card stat-card bg-grad-purple">
+                                    <div class="card-body">
+                                        <div class="stat-label">VAT Exclusive</div>
+                                        <div class="stat-value" id="sumvatexc">0.00</div>
+                                        <div class="stat-sub">VAT added on top</div>
+                                        <i class="fas fa-plus-circle stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card bg-grad-rose">
+                                    <div class="card-body">
+                                        <div class="stat-label">Total VAT</div>
+                                        <div class="stat-value" id="sumvattotal">0.00</div>
+                                        <div class="stat-sub">Inclusive + Exclusive</div>
+                                        <i class="fas fa-landmark stat-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- END VAT cards -->
+                        <!-- END Summary cards -->
+
                         <!-- Filter controls -->
                         <div class="row mb-2">
                             <div class="col-sm-6 col-md-3 mb-2 mb-md-0">
@@ -73,7 +186,7 @@ include "include/topnavbar.php";
                                         </thead>
                                             <tfoot>
                                                 <tr>
-                                                    <th colspan="5" class="text-right">Totals:</th>
+                                                    <th colspan="5" class="text-right">Page Totals:</th>
                                                     <th class="text-right"></th>
                                                     <th class="text-right"></th>
                                                     <th class="text-right"></th>
@@ -154,18 +267,67 @@ include "include/topnavbar.php";
         var statuscheck='<?php echo $statuscheck; ?>';
         var deletecheck='<?php echo $deletecheck; ?>';
 
+        // ---- "All" (load on scroll) state ----
+        var CHUNK = 100;       // rows added each time the user scrolls to the bottom
+        var loaded = CHUNK;    // how many rows are currently requested in "All" mode
+        var allMode = false;
+        var loading = false;
+
+        // ---- Summary cards: totals over ALL matching invoices ----
+        function loadTotals() {
+            $('.stat-card').addClass('loading');
+            $.ajax({
+                type: "POST",
+                url: "scripts/invoicetotals.php",
+                dataType: "json",
+                data: {
+                    filtersaletype: $('#filtersaletype').val(),
+                    filterpaymentmethod: $('#filterpaymentmethod').val()
+                },
+                success: function(r) {
+                    $('#sumcount').text(addCommas(parseInt(r.cnt || 0)));
+                    $('#sumtotal').text(addCommas(parseFloat(r.total || 0).toFixed(2)));
+                    $('#sumdiscount').text(addCommas(parseFloat(r.discount || 0).toFixed(2)));
+                    $('#sumnettotal').text(addCommas(parseFloat(r.nettotal || 0).toFixed(2)));
+
+                    var vinc = parseFloat(r.vat_inc || 0), vexc = parseFloat(r.vat_exc || 0);
+                    $('#sumtaxcount').text(addCommas(parseInt(r.taxcnt || 0)));
+                    $('#sumvatinc').text(addCommas(vinc.toFixed(2)));
+                    $('#sumvatexc').text(addCommas(vexc.toFixed(2)));
+                    $('#sumvattotal').text(addCommas((vinc + vexc).toFixed(2)));
+                },
+                complete: function() {
+                    $('.stat-card').removeClass('loading');
+                }
+            });
+        }
+
         // capture the DataTable instance so filters can trigger ajax.reload()
         var dataTable = $('#dataTable').DataTable( {
             "destroy": true,
             "processing": true,
             "serverSide": true,
             "info": false,
+            "scrollY": "60vh",          // fixed-height body so scrolling can trigger loading
+            "scrollX": false,           // false = table stretches to full width
+            "autoWidth": false,
+            "scrollCollapse": true,
+            "lengthMenu": [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All (load on scroll)"]],
             ajax: {
                 url: "scripts/invoiceviewlist.php",
                 type: "POST",
                 data: function(d){
                     d.filtersaletype = $('#filtersaletype').val();
                     d.filterpaymentmethod = $('#filterpaymentmethod').val();
+
+                    // "All" selected: never ask the server for everything, only the first `loaded` rows
+                    if (d.length == -1) {
+                        allMode = true;
+                        d.start = 0;
+                        d.length = loaded;
+                    } else {
+                        allMode = false;
+                    }
                 }
             },
             "order": [[ 0, "desc" ]],   // newest invoice first (column 0 is bound to idtbl_invoice)
@@ -250,8 +412,8 @@ include "include/topnavbar.php";
                     "className": 'text-right',
                     "data": null,
                     "render": function(data, type, full) {
-                        // Tax invoices show Net Total WITH VAT; non-tax invoices keep the plain nettotal
-                        var nettotalValue = (full['invtype'] == 1) ? full['nettotal_with_vat'] : full['nettotal'];
+                        // Net total follows the invoice VAT type (see invoiceNet below)
+                        var nettotalValue = invoiceNet(full);
                         if(type === 'display'){
                             return addCommas(parseFloat(nettotalValue).toFixed(2));
                         }
@@ -319,8 +481,8 @@ include "include/topnavbar.php";
                 for (var i = 0; i < pageRows.length; i++) {
                     totalSum     += intVal(pageRows[i]['total']);
                     discountSum  += intVal(pageRows[i]['discounttotal']);
-                    // Match the column render: tax invoices sum nettotal_with_vat, non-tax sum nettotal
-                    var rowNettotal = (pageRows[i]['invtype'] == 1) ? pageRows[i]['nettotal_with_vat'] : pageRows[i]['nettotal'];
+                    // Match the column render
+                    var rowNettotal = invoiceNet(pageRows[i]);
                     nettotalSum  += intVal(rowNettotal);
                 }
 
@@ -330,9 +492,38 @@ include "include/topnavbar.php";
             }
         } );
 
-        // reload the table whenever either filter changes
+        // when the length dropdown changes, start again from the first chunk
+        dataTable.on('length.dt', function () {
+            loaded = CHUNK;
+        });
+
+        // a draw finished, allow the next scroll load
+        dataTable.on('draw.dt', function () {
+            loading = false;
+            dataTable.columns.adjust();
+        });
+
+        // scroll to the bottom -> request the next chunk
+        $(dataTable.table().container()).find('.dataTables_scrollBody').on('scroll', function () {
+            if (!allMode || loading) return;
+            if (this.scrollTop + this.clientHeight >= this.scrollHeight - 80) {
+                var info = dataTable.page.info();
+                if (loaded < info.recordsDisplay) {
+                    loading = true;
+                    loaded += CHUNK;
+                    dataTable.ajax.reload(null, false);   // false = stay on same page/scroll position
+                }
+            }
+        });
+
+        // load cards once on start
+        loadTotals();
+
+        // reload the table and cards whenever either filter changes
         $('#filtersaletype, #filterpaymentmethod').change(function(){
+            loaded = CHUNK;
             dataTable.ajax.reload();
+            loadTotals();
         });
 
         $('#dataTable tbody').on('click', '.btncreditview, .btnposview', function() {
@@ -397,6 +588,20 @@ include "include/topnavbar.php";
     function posprintbill(invoiceid){
         window.open("getprocess/invoiceprintpos.php?recordID="+invoiceid, "_blank");
         setTimeout(location.reload(), 3000);
+    }
+
+    // Net total of one invoice row, by VAT type:
+    //  - non-tax invoice (invtype 0)            -> nettotal
+    //  - tax invoice, VAT exclusive (vattype 1) -> nettotal_with_vat (VAT added on top)
+    //  - tax invoice, VAT inclusive (vattype 0) -> total - discount (VAT already inside the price)
+    function invoiceNet(row) {
+        if (row['invtype'] != 1) {
+            return parseFloat(row['nettotal']) || 0;
+        }
+        if (row['vattype'] == 1) {
+            return parseFloat(row['nettotal_with_vat']) || 0;
+        }
+        return (parseFloat(row['total']) || 0) - (parseFloat(row['discounttotal']) || 0);
     }
 
     function delete_confirm() {
