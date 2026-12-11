@@ -22,7 +22,7 @@ include "include/topnavbar.php";
                     </div>
                 </div>
             </div>
-
+            
             <div class="container-fluid mt-2 p-0 p-2 invret">
 
                 <!-- Quick counts -->
@@ -332,7 +332,14 @@ function initReturnTable() {
         columns: [
             {
                 data: 'idtbl_invoice_return',
-                render: (data) => 'INVRET-' + data
+                render: function (data, type) {
+                    // Show/search the prefixed label, but sort on the raw number
+                    // so INVRET-10 comes after INVRET-9 (not as text).
+                    if (type === 'display' || type === 'filter') {
+                        return 'INVRET-' + data;
+                    }
+                    return parseInt(data, 10);
+                }
             },
             { data: 'date' },
             { data: 'location_name', defaultContent: '' },
@@ -341,6 +348,7 @@ function initReturnTable() {
             { data: null, render: (data, type, row) => statusBadgeHtml(row) },
             { data: null, orderable: false, searchable: false, render: (data, type, row) => actionBtnHtml(row) }
         ],
+        // Latest records first (highest ID = newest)
         order: [[0, 'desc']],
         drawCallback: function () {
             if (window.feather) feather.replace();
