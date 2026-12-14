@@ -18,7 +18,7 @@ require_once('../connection/db.php');
 header('Content-Type: application/json');
 
 /* Which session value holds the user's location? 0 = no location filter */
-$loc = isset($_SESSION['location']) ? (int)$_SESSION['location'] : 0;   // <-- CHANGE key name if different
+$loc = isset($_SESSION['location_id']) ? (int)$_SESSION['location_id'] : 0;
 
 /* Count only confirmed GRNs as purchases? set false if your GRNs never get confirmed */
 define('GRN_NEEDS_CONFIRM', true);
