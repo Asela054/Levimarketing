@@ -122,11 +122,12 @@ try {
             $paymethod   = intval($rowtableDataPay['col_1']);
             $bank        = $conn->real_escape_string($rowtableDataPay['col_3'] ?? '');
             $chequeno    = $conn->real_escape_string($rowtableDataPay['col_4'] ?? '');
-            $chequedate = !empty(trim($rowtableDataPay['col_5'] ?? '')) ? $conn->real_escape_string($rowtableDataPay['col_5']) : '0000-00-00';
+            $chequedate  = !empty(trim($rowtableDataPay['col_5'] ?? '')) ? $conn->real_escape_string($rowtableDataPay['col_5']) : '0000-00-00';
             $cardlast4   = $conn->real_escape_string($rowtableDataPay['col_6'] ?? '');
             $totalamount = floatval(str_replace(',', '', $rowtableDataPay['col_7']));
 
             $insertpaymentdetail="INSERT INTO `tbl_invoice_payment_detail`(`method`, `amount`, `bank`, `receiptno`, `chequeno`, `chequedate`, `chequereturnstatus`, `cardlast4`, `addaccountstatus`, `status`, `updatedatetime`, `tbl_user_idtbl_user`, `tbl_invoice_payment_idtbl_invoice_payment`) VALUES ('$paymethod','$totalamount','$bank','','$chequeno','$chequedate','0','$cardlast4','1','1','$updatedatetime','$userID','$invoicepayID')";
+            $conn->query($insertpaymentdetail); // FIX: this query was missing, so payment detail rows were never saved
         }
 
         $inserthastable="INSERT INTO `tbl_invoice_payment_has_tbl_invoice`(`tbl_invoice_payment_idtbl_invoice_payment`, `tbl_invoice_idtbl_invoice`, `total`, `discount`, `payamount`, `fullstatus`, `halfstatus`) VALUES ('$invoicepayID','$invoiceID','$nettotal','0','$paytotal','$fullstatus','$halfstatus')";
