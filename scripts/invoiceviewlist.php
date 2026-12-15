@@ -70,6 +70,68 @@ if(isset($_POST['filterpaymentmethod']) && $_POST['filterpaymentmethod'] !== '')
     )";
 }
 
+// ---------------------------------------------------------------------------
+// GLOBAL SEARCH (DataTables search box) — searches ALL invoices.
+// The table columns use "data": null + render(), so the SSP class cannot map
+// them to database columns. We therefore take over the search here, add it to
+// $extraWhere (so the filtered count is correct too) and blank the search value
+// so SSP does not apply its own broken search on top.
+// ---------------------------------------------------------------------------
+$searchValue = (isset($_POST['search']['value'])) ? trim($_POST['search']['value']) : '';
+if(isset($_POST['search'])){
+    $_POST['search']['value'] = '';
+}
+
+if($searchValue !== ''){
+    $searchConn = new mysqli($db_host, $db_username, $db_password, $db_name);
+    $searchConn->set_charset('utf8');
+
+    // escape for use inside LIKE '%...%'
+    $makeLike = function($v) use ($searchConn){
+        $v = $searchConn->real_escape_string($v);
+        $v = addcslashes($v, '%_');
+        return "'%" . $v . "%'";
+    };
+
+    // search terms: as typed, without the "INV-" prefix, and without thousand commas
+    $terms = array($searchValue);
+    $noPrefix = preg_replace('/^\s*INV[-\s]*/i', '', $searchValue);
+    if($noPrefix !== '' && $noPrefix !== $searchValue){ $terms[] = $noPrefix; }
+    $noComma = str_replace(',', '', $searchValue);
+    if($noComma !== '' && $noComma !== $searchValue){ $terms[] = $noComma; }
+    $terms = array_unique($terms);
+
+    $searchFields = array(
+        "`u`.`idtbl_invoice`",
+        "`u`.`manuelinvno`",
+        "`u`.`taxinvoice_no`",
+        "`u`.`taxinvnum_new`",
+        "`u`.`nontaxinvnum_new`",
+        "`u`.`date`",
+        "`u`.`total`",
+        "`u`.`discounttotal`",
+        "`u`.`nettotal`",
+        "`u`.`nettotal_with_vat`",
+        "(`u`.`total` - `u`.`discounttotal`)",
+        "`ua`.`name`",
+        "`ub`.`name`",
+        "(CASE `u`.`invtype` WHEN 1 THEN 'Tax' ELSE 'Non Tax' END)",
+        "(CASE `u`.`saletype` WHEN 1 THEN 'Retail Sale' WHEN 2 THEN 'Whole Sale' ELSE '' END)",
+        "(CASE `u`.`paymentcomplete` WHEN 1 THEN 'Complete' ELSE 'Pending' END)"
+    );
+
+    $searchParts = array();
+    foreach($terms as $term){
+        $likeValue = $makeLike($term);
+        foreach($searchFields as $field){
+            $searchParts[] = $field . " LIKE " . $likeValue;
+        }
+    }
+
+    $extraWhere .= " AND (" . implode(' OR ', $searchParts) . ")";
+    $searchConn->close();
+}
+
 // ALWAYS newest invoice first. Column 0 of the page is bound to idtbl_invoice,
 // so sorting on request column 0 sorts by invoice id.
 $_POST['order'] = array(
