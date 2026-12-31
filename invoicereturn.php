@@ -294,9 +294,17 @@ function statusBadgeHtml(row) {
 
 function actionBtnHtml(row) {
     const isApproved = row.approvestatus == 1;
-    return isApproved
+    const viewBtn = isApproved
         ? '<button class="invret-row-btn view" onclick="viewReturn(' + row.idtbl_invoice_return + ', true)"><i data-feather="eye"></i>View</button>'
         : '<button class="invret-row-btn review" onclick="viewReturn(' + row.idtbl_invoice_return + ', false)"><i data-feather="check-circle"></i>Review</button>';
+
+    const printBtn = '<button class="invret-row-btn view ms-1" onclick="printReturn(' + row.idtbl_invoice_return + ')"><i data-feather="printer"></i>Print</button>';
+
+    return viewBtn + printBtn;
+}
+
+function printReturn(returnID) {
+    window.open('getprocess/invoiceReturnPrint.php?recordID=' + returnID, '_blank');
 }
 
 function updateStats(rows) {
